@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#FF5A1F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>데일리 운동 체크</title>
+<style>
+:root{--u:#FF5A1F;--u2:#FF9A3D;--bg:#F3F4F8;--card:#fff;--ink:#14161F;--sub:#6B7080;--line:#E8EAF0;
+--run:#F43F5E;--push:#F59E0B;--squat:#10B981;--swim:#0EA5E9;--walk:#8B5CF6;--r:22px}
+body.u2{--u:#3B5BFF;--u2:#6D7BFF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(86px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+.app{max-width:520px;margin:0 auto}
+header.top{background:linear-gradient(135deg,var(--u),var(--u2));color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 56px;border-radius:0 0 30px 30px;position:relative;overflow:hidden;transition:background .3s}
+header.top:before,header.top:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
+header.top:before{width:180px;height:180px;right:-50px;top:-60px}
+header.top:after{width:90px;height:90px;right:90px;top:40px;background:rgba(255,255,255,.08)}
+.brand{display:flex;align-items:flex-end;justify-content:space-between;position:relative;z-index:1}
+.brand h1{font-size:23px;font-weight:900;letter-spacing:-.6px;margin:0}
+.brand p{margin:2px 0 0;font-size:13px;opacity:.88;font-weight:600}
+.streak{background:rgba(255,255,255,.22);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800;white-space:nowrap}
+.users{display:flex;background:rgba(0,0,0,.14);border-radius:999px;padding:4px;margin-top:16px;position:relative;z-index:1}
+.users button{flex:1;border:0;background:transparent;color:#fff;font-weight:800;font-size:15px;padding:11px 6px;border-radius:999px;transition:.2s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.users button.on{background:#fff;color:var(--u);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.users.vs{justify-content:center;gap:10px;background:transparent;padding:0}
+.users.vs span{background:rgba(255,255,255,.2);padding:10px 16px;border-radius:999px;font-weight:800;font-size:15px;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.users.vs i{font-style:normal;font-weight:900;align-self:center;font-size:18px}
+main{padding:0 14px;margin-top:-40px;position:relative;z-index:2}
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 6px 22px rgba(20,22,31,.06);margin-bottom:12px}
+.card h3{margin:0 0 2px;font-size:16px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:6px}
+.card .hsub{font-size:12px;color:var(--sub);margin:0 0 10px;font-weight:600}
+.view{display:none}.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* date bar */
+.datebar{display:flex;align-items:center;gap:8px;padding:10px}
+.iconbtn{width:44px;height:44px;border-radius:14px;border:0;background:var(--bg);font-size:22px;font-weight:700;color:var(--ink);flex:none}
+.datepick{flex:1;position:relative;text-align:center;padding:4px 0}
+.datepick b{display:block;font-size:18px;font-weight:900;letter-spacing:-.4px}
+.datepick small{font-size:12px;color:var(--sub);font-weight:700}
+.datepick small.today{color:var(--u)}
+.datepick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0}
+.todaybtn{border:0;background:color-mix(in srgb,var(--u) 12%,#fff);color:var(--u);font-weight:800;font-size:13px;padding:0 12px;height:44px;border-radius:14px;flex:none}
+
+/* hero */
+.hero{display:flex;align-items:center;gap:14px}
+.ring{width:84px;height:84px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .rt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .rt b{font-size:22px;font-weight:900;line-height:1}
+.ring .rt small{font-size:11px;color:var(--sub);font-weight:700}
+.hero .kc{flex:1;min-width:0}
+.hero .kc small{font-size:12px;color:var(--sub);font-weight:700}
+.hero .kc .big{font-size:34px;font-weight:900;letter-spacing:-1px;color:var(--u);line-height:1.1}
+.hero .kc .big span{font-size:15px;color:var(--ink);margin-left:3px}
+.kchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.kchip{font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--bg);color:var(--sub)}
+.kchip i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
+
+/* items */
+.item{background:#fff;border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 6px 22px rgba(20,22,31,.06);border:2px solid transparent;transition:border-color .2s}
+.item.done{border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.ihead{display:flex;align-items:center;gap:12px}
+.ic{width:46px;height:46px;border-radius:15px;background:color-mix(in srgb,var(--c) 14%,#fff);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.it{flex:1;min-width:0}
+.it b{font-size:17px;font-weight:800;display:block;letter-spacing:-.3px}
+.it small{font-size:12px;color:var(--sub);font-weight:700}
+.it small em{font-style:normal;color:var(--c)}
+.chk{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--line);display:flex;align-items:center;justify-content:center;color:transparent;font-weight:900;font-size:16px;transition:.2s;flex:none}
+.chk.on{background:var(--c);border-color:var(--c);color:#fff;transform:scale(1.05)}
+.stepper{display:flex;align-items:center;gap:10px;margin-top:12px}
+.stepper button{width:52px;height:52px;border-radius:16px;border:0;background:var(--bg);font-size:26px;font-weight:700;color:var(--ink);flex:none;transition:transform .1s}
+.stepper button:active,.quick button:active,.swimtoggle:active{transform:scale(.94)}
+.stepper button.plus{background:var(--c);color:#fff}
+.val{flex:1;display:flex;align-items:baseline;justify-content:center;gap:4px;background:var(--bg);border-radius:16px;height:52px;padding:0 10px}
+.val input{width:100%;min-width:0;border:0;background:transparent;font-size:26px;font-weight:900;text-align:right;color:var(--ink);outline:none;padding:0;height:52px;-moz-appearance:textfield}
+.val input::-webkit-outer-spin-button,.val input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.val span{font-size:14px;color:var(--sub);font-weight:800;flex:none;min-width:24px}
+.quick{display:flex;gap:6px;margin-top:8px}
+.quick button{flex:1;border:0;height:36px;border-radius:12px;background:color-mix(in srgb,var(--c) 10%,#fff);color:var(--c);font-weight:800;font-size:13px}
+.swimtoggle{width:100%;border:0;background:transparent;padding:0;text-align:left;display:flex;align-items:center;gap:12px;color:inherit}
+.swimtoggle .pill{font-size:13px;font-weight:800;padding:6px 10px;border-radius:999px;background:var(--bg);color:var(--sub);flex:none}
+.item.done .swimtoggle .pill{background:var(--c);color:#fff}
+.savechip{text-align:center;font-size:12px;color:var(--sub);font-weight:700;margin:4px 0 10px;min-height:16px}
+.ghost{width:100%;border:0;background:transparent;color:var(--sub);font-weight:700;font-size:13px;padding:12px;text-decoration:underline}
+
+/* month nav */
+.monthnav{display:flex;align-items:center;justify-content:space-between;padding:10px}
+.monthnav b{font-size:18px;font-weight:900;letter-spacing:-.4px}
+/* summary */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:#fff;border-radius:18px;padding:14px;box-shadow:0 6px 22px rgba(20,22,31,.06);position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;right:-18px;top:-18px;width:64px;height:64px;border-radius:50%;background:color-mix(in srgb,var(--c) 14%,#fff)}
+.stat small{font-size:12px;color:var(--sub);font-weight:800;position:relative;z-index:1}
+.stat b{display:block;font-size:26px;font-weight:900;letter-spacing:-.8px;margin-top:4px;color:var(--c);position:relative;z-index:1}
+.stat b span{font-size:13px;color:var(--ink);margin-left:2px}
+.stat.wide{grid-column:span 2;background:linear-gradient(135deg,var(--u),var(--u2));color:#fff}
+.stat.wide:after{background:rgba(255,255,255,.15)}
+.stat.wide small{color:rgba(255,255,255,.85)}
+.stat.wide b{color:#fff;font-size:32px}
+.stat.wide b span{color:#fff}
+.chartwrap{position:relative}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart .grid{stroke:#EEF0F4;stroke-width:1}
+.chart .ax{font-size:9px;fill:#9AA0AE;text-anchor:middle;font-weight:600}
+.chart .ay{font-size:9px;fill:#9AA0AE;text-anchor:end;font-weight:600}
+.chart .hit{cursor:pointer}
+.chart .hit.sel{fill:rgba(20,22,31,.06)}
+.chart .todayline{fill:color-mix(in srgb,var(--u) 8%,transparent)}
+.ro{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:6px;min-height:28px}
+.ro .tap{background:var(--ink);color:#fff;padding:5px 10px;border-radius:999px;font-weight:800}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px}
+.legend div{font-size:12px;font-weight:700;color:var(--sub);display:flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.legend b{color:var(--ink)}
+.swimbox{display:flex;gap:14px;align-items:center}
+.donut{width:116px;flex:none}
+.calg{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;min-width:0}
+.calg .h{font-size:9px;color:var(--sub);text-align:center;font-weight:800}
+.calg .d{aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#9AA0AE;background:var(--bg)}
+.calg .d.any{color:var(--ink);background:#E6E8EF}
+.calg .d.sw{background:var(--swim);color:#fff}
+.calg .d.td{box-shadow:inset 0 0 0 2px var(--u)}
+.reclist .row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.reclist .row:first-child{border-top:0}
+.reclist .dt{width:44px;flex:none;text-align:center}
+.reclist .dt b{display:block;font-size:18px;font-weight:900;line-height:1}
+.reclist .dt small{font-size:11px;color:var(--sub);font-weight:700}
+.reclist .tags{flex:1;display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.tag{font-size:11px;font-weight:800;padding:4px 7px;border-radius:8px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
+.reclist .kk{font-size:13px;font-weight:900;color:var(--u);white-space:nowrap}
+.reclist button{border:0;background:var(--bg);border-radius:10px;width:34px;height:34px;font-size:14px;flex:none}
+.empty{text-align:center;color:var(--sub);font-size:13px;font-weight:600;padding:18px 0}
+
+/* compare */
+.cmprow{padding:12px 0;border-top:1px solid var(--line)}
+.cmprow:first-of-type{border-top:0}
+.cmprow .lab{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cmprow .lab b{font-size:14px;font-weight:800}
+.cmprow .lab small{font-size:12px;color:var(--sub);font-weight:700}
+.bar2{display:flex;align-items:center;gap:8px;margin:5px 0}
+.bar2 .nm{width:62px;font-size:12px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+.bar2 .tr{flex:1;height:22px;background:var(--bg);border-radius:8px;overflow:hidden}
+.bar2 .fl{height:100%;border-radius:8px;transition:width .5s ease;min-width:0}
+.bar2 .v{width:78px;text-align:right;font-size:13px;font-weight:900;flex:none;white-space:nowrap}
+.crown{font-size:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{border:0;background:var(--bg);color:var(--sub);font-weight:800;font-size:13px;padding:9px 13px;border-radius:999px;white-space:nowrap}
+.chips button.on{background:var(--ink);color:#fff}
+.score{display:flex;align-items:center;justify-content:space-around;text-align:center}
+.score div b{display:block;font-size:30px;font-weight:900}
+.score div small{font-size:12px;font-weight:800;color:var(--sub)}
+.score .mid{font-size:13px;font-weight:800;color:var(--sub)}
+
+/* settings */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:800;color:var(--sub);margin-bottom:6px}
+.field input{width:100%;height:48px;border-radius:14px;border:2px solid var(--line);padding:0 14px;font-size:16px;font-weight:700;outline:none;background:#fff}
+.field input:focus{border-color:var(--u)}
+.urow{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.udot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.btn{width:100%;height:50px;border-radius:15px;border:0;font-weight:800;font-size:15px;margin-top:8px}
+.btn.soft{background:var(--bg);color:var(--ink)}
+.btn.danger{background:#FFF0F0;color:#E5484D}
+.btn.dangerfill{background:#E5484D;color:#fff}
+.note{font-size:12px;color:var(--sub);line-height:1.6;font-weight:600;margin:0}
+
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:30}
+nav.tabs .in{display:flex;max-width:520px;margin:0 auto}
+nav.tabs button{flex:1;border:0;background:none;padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#9AA0AE;font-weight:800}
+nav.tabs svg{width:25px;height:25px}
+nav.tabs button.on{color:var(--u)}
+
+/* modal + toast */
+.mask{position:fixed;inset:0;background:rgba(10,12,20,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.mask.on{display:flex;animation:fade .2s}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet h4{margin:0 0 6px;font-size:19px;font-weight:900}
+.sheet p{margin:0 0 14px;color:var(--sub);font-size:14px;line-height:1.55;font-weight:600}
+.sheet .two{display:flex;gap:8px}
+.sheet .two .btn{margin:0}
+.toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:800;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div><h1 id="hTitle">오늘의 운동</h1><p id="hSub"></p></div>
+      <div class="streak" id="streak"></div>
+    </div>
+    <div class="users" id="users"></div>
+  </header>
+  <main>
+    <section class="view" id="view-log"></section>
+    <section class="view" id="view-stats"></section>
+    <section class="view" id="view-compare"></section>
+    <section class="view" id="view-settings"></section>
+  </main>
+</div>
+
+<nav class="tabs"><div class="in">
+  <button data-act="tab" data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>기록</button>
+  <button data-act="tab" data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>월간 통계</button>
+  <button data-act="tab" data-v="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M11 20c0-3 2.2-5 5-5s5 2 5 5"/></svg>비교</button>
+  <button data-act="tab" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>설정</button>
+</div></nav>
+
+<div class="mask" id="mask"><div class="sheet"><h4 id="mT"></h4><p id="mP"></p><div class="two"><button class="btn soft" id="mNo">취소</button><button class="btn dangerfill" id="mOk">확인</button></div></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+(function(){
+'use strict';
+const KEY='dailyWorkoutLog.v1';
+const UCOL={u1:'#FF5A1F',u2:'#3B5BFF'};
+const M={
+  swim:{label:'수영',unit:'일',icon:'🏊',color:'#0EA5E9',cv:'var(--swim)'},
+  run:{label:'달리기',unit:'km',icon:'🏃',color:'#F43F5E',cv:'var(--run)'},
+  walk:{label:'걷기',unit:'km',icon:'🚶',color:'#8B5CF6',cv:'var(--walk)'},
+  push:{label:'푸시업',unit:'개',icon:'💪',color:'#F59E0B',cv:'var(--push)'},
+  squat:{label:'스쿼트',unit:'개',icon:'🦵',color:'#10B981',cv:'var(--squat)'}
+};
+const DOW='일월화수목금토';
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]);};
+const dim=(y,m)=>new Date(y,m+1,0).getDate();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(v,dec)=>{dec=dec==null?1:dec;const p=Math.pow(10,dec);return (Math.round(v*p)/p).toLocaleString('ko-KR');};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+
+/* ---------- storage ---------- */
+function defaultDB(){return {users:[{id:'u1',name:'사용자 1',weight:60},{id:'u2',name:'사용자 2',weight:60}],records:{u1:{},u2:{}},active:'u1'};}
+function load(){
+  try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(d&&Array.isArray(d.users)&&d.records){d.records.u1=d.records.u1||{};d.records.u2=d.records.u2||{};return d;}}}catch(e){}
+  return defaultDB();
+}
+let storageOK=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));storageOK=true;}catch(e){storageOK=false;toast('⚠️ 이 브라우저에선 저장이 안 돼요');}}
+let db=load();
+
+/* ---------- calories (추정치) ---------- */
+function kcal(r,w){
+  w=+w||60;
+  if(!r)return {swim:0,run:0,walk:0,push:0,squat:0,total:0};
+  const swim=r.swim? w*7*((+r.swimMin||30)/60):0;   // MET 7 (보통 강도 수영)
+  const run=(+r.run||0)*w*1.0;                       // 1km당 체중(kg)×1 kcal
+  const walk=(+r.walk||0)*w*0.5;                     // 1km당 체중(kg)×0.5 kcal
+  const push=(+r.push||0)*w*0.008;                   // 60kg 기준 1회 약 0.5kcal
+  const squat=(+r.squat||0)*w*0.006;                 // 60kg 기준 1회 약 0.36kcal
+  return {swim,run,walk,push,squat,total:swim+run+walk+push+squat};
+}
+const user=id=>db.users.find(u=>u.id===id);
+const hasAny=r=>!!r&&(r.swim||r.run>0||r.walk>0||r.push>0||r.squat>0);
+
+/* ---------- state ---------- */
+const now=new Date();
+const S={view:'log',date:ymd(now),y:now.getFullYear(),m:now.getMonth(),cmp:'run',sel:{}};
+let draft={};
+function loadDraft(){const r=(db.records[db.active]||{})[S.date];draft=r?Object.assign({swim:false,swimMin:30,run:0,walk:0,push:0,squat:0},r):{swim:false,swimMin:30,run:0,walk:0,push:0,squat:0};}
+
+function monthData(uid,y,m){
+  const n=dim(y,m),u=user(uid),rec=db.records[uid]||{};
+  const o={n,run:[],walk:[],push:[],squat:[],swim:[],any:[],k:{swim:[],run:[],walk:[],push:[],squat:[],total:[]},days:[]};
+  for(let d=1;d<=n;d++){
+    const key=y+'-'+pad(m+1)+'-'+pad(d),r=rec[key],k=kcal(r,u.weight);
+    o.run.push(r?+r.run||0:0);o.walk.push(r?+r.walk||0:0);o.push.push(r?+r.push||0:0);o.squat.push(r?+r.squat||0:0);o.swim.push(r&&r.swim?1:0);o.any.push(hasAny(r)?1:0);
+    ['swim','run','walk','push','squat','total'].forEach(x=>o.k[x].push(k[x]));
+    if(hasAny(r))o.days.push({d,key,r,k});
+  }
+  o.t={run:sum(o.run),walk:sum(o.walk),kwalk:sum(o.k.walk),push:sum(o.push),squat:sum(o.squat),swim:sum(o.swim),k:sum(o.k.total),kswim:sum(o.k.swim),krun:sum(o.k.run),kpush:sum(o.k.push),ksquat:sum(o.k.squat),active:o.days.length};
+  return o;
+}
+function streak(uid){
+  const rec=db.records[uid]||{};let d=new Date();let c=0;
+  if(!hasAny(rec[ymd(d)]))d.setDate(d.getDate()-1);
+  while(hasAny(rec[ymd(d)])){c++;d.setDate(d.getDate()-1);}
+  return c;
+}
+
+/* ---------- charts (SVG) ---------- */
+const chartInfo={};
+function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));const f=v/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;}
+function chart(id,n,series,mode,todayIdx){
+  const W=340,H=160,pt=10,pb=20,pl=30,pr=4,ch=H-pt-pb,bw=(W-pl-pr)/n;
+  let mx=0;
+  for(let i=0;i<n;i++){
+    if(mode==='stack')mx=Math.max(mx,series.reduce((a,s)=>a+s.vals[i],0));
+    else series.forEach(s=>{mx=Math.max(mx,s.vals[i]);});
+  }
+  mx=niceMax(mx);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" class="chart" data-chart="'+id+'">';
+  for(let g=0;g<=2;g++){const y=pt+ch*g/2;s+='<line class="grid" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'"/><text class="ay" x="'+(pl-5)+'" y="'+(y+3)+'">'+num(mx*(2-g)/2,1)+'</text>';}
+  if(todayIdx!=null&&todayIdx>=0)s+='<rect class="todayline" x="'+(pl+todayIdx*bw)+'" y="'+pt+'" width="'+bw+'" height="'+ch+'" rx="3"/>';
+  for(let i=0;i<n;i++){
+    const x0=pl+i*bw;
+    if(mode==='group'){
+      const gw=bw*0.8,w=gw/series.length;
+      series.forEach((sr,j)=>{const v=sr.vals[i];if(v>0){const h=Math.max(ch*v/mx,2);s+='<rect x="'+(x0+bw*0.1+j*w)+'" y="'+(H-pb-h)+'" width="'+(w*0.92)+'" height="'+h+'" rx="1.5" fill="'+sr.color+'"/>';}});
+    }else if(mode==='stack'){
+      let acc=0;const w=bw*0.66;
+      series.forEach(sr=>{const v=sr.vals[i];if(v>0){const h=ch*v/mx;s+='<rect x="'+(x0+bw*0.17)+'" y="'+(H-pb-acc-h)+'" width="'+w+'" height="'+h+'" fill="'+sr.color+'"/>';acc+=h;}});
+    }else{
+      const v=series[0].vals[i];if(v>0){const h=Math.max(ch*v/mx,2),w=bw*0.64;s+='<rect x="'+(x0+bw*0.18)+'" y="'+(H-pb-h)+'" width="'+w+'" height="'+h+'" rx="'+Math.min(w/2,3)+'" fill="'+series[0].color+'"/>';}
+    }
+    if(i===0||(i+1)%5===0)s+='<text class="ax" x="'+(x0+bw/2)+'" y="'+(H-5)+'">'+(i+1)+'</text>';
+  }
+  for(let i=0;i<n;i++)s+='<rect class="hit'+(S.sel[id]===i?' sel':'')+'" data-i="'+i+'" x="'+(pl+i*bw)+'" y="'+pt+'" width="'+bw+'" height="'+ch+'" fill="transparent" rx="3"/>';
+  return s+'</svg>';
+}
+function roHTML(id,def){
+  const i=S.sel[id];
+  if(i!=null&&chartInfo[id])return '<span>'+def+'</span><span class="tap">'+chartInfo[id](i)+'</span>';
+  return '<span>'+def+'</span><span>막대를 눌러 확인</span>';
+}
+function donut(v,n){
+  const r=40,c=2*Math.PI*r,p=n?v/n:0;
+  return '<svg viewBox="0 0 100 100" class="donut"><circle cx="50" cy="50" r="'+r+'" fill="none" stroke="#E3F4FC" stroke-width="13"/>'+
+    (v>0?'<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="#0EA5E9" stroke-width="13" stroke-linecap="round" stroke-dasharray="'+(c*p)+' '+c+'" transform="rotate(-90 50 50)"/>':'')+
+    '<text x="50" y="50" text-anchor="middle" font-size="22" font-weight="900" fill="#14161F">'+v+'<tspan font-size="11">일</tspan></text>'+
+    '<text x="50" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#6B7080">/ '+n+'일 중</text></svg>';
+}
+function cal(y,m,o){
+  const first=new Date(y,m,1).getDay(),tk=ymd(new Date());
+  let s='';for(let i=0;i<7;i++)s+='<div class="h">'+DOW[i]+'</div>';
+  for(let i=0;i<first;i++)s+='<div></div>';
+  for(let d=1;d<=o.n;d++){const key=y+'-'+pad(m+1)+'-'+pad(d);s+='<div class="d'+(o.swim[d-1]?' sw':o.any[d-1]?' any':'')+(key===tk?' td':'')+'">'+d+'</div>';}
+  return '<div class="calg">'+s+'</div>';
+}
+
+/* ---------- header ---------- */
+function renderHeader(){
+  document.body.classList.toggle('u2',db.active==='u2');
+  const titles={log:'오늘의 운동',stats:'월간 통계',compare:'함께 비교',settings:'설정'};
+  $('#hTitle').textContent=titles[S.view];
+  const t=new Date();$('#hSub').textContent=(t.getMonth()+1)+'월 '+t.getDate()+'일 '+DOW[t.getDay()]+'요일 · 오늘도 화이팅!';
+  if(S.view==='compare'){
+    const a=user('u1'),b=user('u2');
+    $('#users').className='users vs';
+    $('#users').innerHTML='<span style="background:'+UCOL.u1+'">'+esc(a.name)+'</span><i>VS</i><span style="background:'+UCOL.u2+'">'+esc(b.name)+'</span>';
+    $('#streak').textContent='🏆 대결';
+  }else{
+    $('#users').className='users';
+    $('#users').innerHTML=db.users.map(u=>'<button data-act="user" data-u="'+u.id+'" class="'+(u.id===db.active?'on':'')+'">'+esc(u.name)+'</button>').join('');
+    const st=streak(db.active);$('#streak').textContent=st>0?'🔥 '+st+'일 연속':'🔥 시작해볼까요';
+  }
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
+}
+
+/* ---------- log view ---------- */
+const CFG={run:{step:0.5,quick:[1,3,5,10],dec:'decimal'},walk:{step:0.5,quick:[1,2,3,5],dec:'decimal'},push:{step:5,quick:[10,20,30,50],dec:'numeric'},squat:{step:5,quick:[10,20,30,50],dec:'numeric'}};
+function renderLog(){
+  const d=parse(S.date),isToday=S.date===ymd(new Date());
+  const u=user(db.active);
+  let h='<div class="card datebar"><button class="iconbtn" data-act="day" data-d="-1" aria-label="이전 날">‹</button>'+
+    '<label class="datepick"><b>'+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+DOW[d.getDay()]+')</b><small class="'+(isToday?'today':'')+'">'+(isToday?'오늘 · 탭해서 날짜 변경':d.getFullYear()+'년 · 탭해서 날짜 변경')+'</small><input type="date" id="dateInput" value="'+S.date+'"></label>'+
+    '<button class="iconbtn" data-act="day" data-d="1" aria-label="다음 날">›</button>'+
+    (isToday?'':'<button class="todaybtn" data-act="today">오늘</button>')+'</div>';
+  h+='<div class="card hero"><div class="ring" id="ring"></div><div class="kc"><small>'+esc(u.name)+' · 소모 칼로리(추정)</small><div class="big"><b id="kTot">0</b><span>kcal</span></div><div class="kchips" id="kchips"></div></div></div>';
+  // swim
+  h+='<div class="item" id="it-swim" style="--c:var(--swim)"><button class="swimtoggle" data-act="swim"><div class="ic">🏊</div><div class="it"><b>수영</b><small id="ks-swim"></small></div><span class="pill" id="swimPill"></span><div class="chk" id="c-swim">✓</div></button>'+
+     (draft.swim?'<div class="stepper"><button data-act="step" data-f="swimMin" data-d="-10">−</button><div class="val"><input type="number" inputmode="numeric" data-field="swimMin" value="'+(draft.swimMin||30)+'"><span>분</span></div><button class="plus" data-act="step" data-f="swimMin" data-d="10">+</button></div>':'')+'</div>';
+  ['run','walk','push','squat'].forEach(f=>{
+    const c=CFG[f],m=M[f];
+    h+='<div class="item" id="it-'+f+'" style="--c:'+m.cv+'"><div class="ihead"><div class="ic">'+m.icon+'</div><div class="it"><b>'+m.label+'</b><small id="ks-'+f+'"></small></div><div class="chk" id="c-'+f+'">✓</div></div>'+
+      '<div class="stepper"><button data-act="step" data-f="'+f+'" data-d="-'+c.step+'">−</button><div class="val"><input type="number" min="0" step="'+(f==='run'||f==='walk'?'0.1':'1')+'" inputmode="'+c.dec+'" data-field="'+f+'" value="'+(draft[f]||0)+'"><span>'+m.unit+'</span></div><button class="plus" data-act="step" data-f="'+f+'" data-d="'+c.step+'">+</button></div>'+
+      '<div class="quick">'+c.quick.map(q=>'<button data-act="add" data-f="'+f+'" data-d="'+q+'">+'+q+'</button>').join('')+'</div></div>';
+  });
+  h+='<div class="savechip" id="saveChip">✓ 입력하면 자동으로 저장돼요</div><button class="ghost" data-act="clearDay">이 날 기록 지우기</button>';
+  $('#view-log').innerHTML=h;
+  updateLive();
+}
+function updateLive(){
+  const u=user(db.active),k=kcal(draft,u.weight);
+  const done={swim:!!draft.swim,run:draft.run>0,walk:draft.walk>0,push:draft.push>0,squat:draft.squat>0};
+  const dc=Object.values(done).filter(Boolean).length;
+  ['swim','run','walk','push','squat'].forEach(f=>{
+    const it=$('#it-'+f);if(!it)return;
+    it.classList.toggle('done',done[f]);$('#c-'+f).classList.toggle('on',done[f]);
+    $('#ks-'+f).innerHTML=f==='swim'?(draft.swim?(draft.swimMin||30)+'분 · <em>'+num(k.swim,0)+' kcal</em>':'오늘 수영했나요?'):'<em>'+num(k[f],0)+' kcal</em>';
+  });
+  $('#swimPill').textContent=draft.swim?'했어요!':'안 했어요';
+  $('#kTot').textContent=num(k.total,0);
+  $('#kchips').innerHTML=['swim','run','walk','push','squat'].map(f=>'<span class="kchip"><i style="background:'+M[f].color+'"></i>'+M[f].label+' '+num(k[f],0)+'</span>').join('');
+  const r=34,c=2*Math.PI*r,p=dc/5;
+  $('#ring').innerHTML='<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="'+r+'" fill="none" stroke="#EEF0F4" stroke-width="9"/>'+(dc?'<circle cx="42" cy="42" r="'+r+'" fill="none" stroke="currentColor" style="color:var(--u)" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(c*p)+' '+c+'"/>':'')+'</svg><div class="rt"><b>'+dc+'/5</b><small>'+(dc===5?'완벽! 🎉':'완료')+'</small></div>';
+}
+let saveT=null;
+function commit(){
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{
+    const rec=db.records[db.active]=db.records[db.active]||{};
+    const r={swim:!!draft.swim,swimMin:Math.max(0,+draft.swimMin||30),run:Math.max(0,+draft.run||0),walk:Math.max(0,+draft.walk||0),push:Math.max(0,Math.round(+draft.push||0)),squat:Math.max(0,Math.round(+draft.squat||0))};
+    if(hasAny(r))rec[S.date]=r;else delete rec[S.date];
+    save();
+    const chip=$('#saveChip');if(chip&&storageOK){const t=new Date();chip.textContent='✓ 저장됨 '+pad(t.getHours())+':'+pad(t.getMinutes())+':'+pad(t.getSeconds());}
+    const st=streak(db.active);if(S.view!=='compare')$('#streak').textContent=st>0?'🔥 '+st+'일 연속':'🔥 시작해볼까요';
+  },250);
+}
+function setField(f,v){
+  v=Math.max(0,+v||0);
+  if(f==='run'||f==='walk')v=Math.round(v*100)/100;else v=Math.round(v);
+  if(f==='swimMin'&&v<5)v=5;
+  draft[f]=v;const inp=document.querySelector('[data-field="'+f+'"]');if(inp&&document.activeElement!==inp)inp.value=v;
+  updateLive();commit();
+}
+
+/* ---------- stats view ---------- */
+function monthNav(){return '<div class="card monthnav"><button class="iconbtn" data-act="month" data-d="-1" aria-label="이전 달">‹</button><b>'+S.y+'년 '+(S.m+1)+'월</b><button class="iconbtn" data-act="month" data-d="1" aria-label="다음 달">›</button></div>';}
+function todayIdx(){const t=new Date();return (t.getFullYear()===S.y&&t.getMonth()===S.m)?t.getDate()-1:null;}
+function renderStats(){
+  const o=monthData(db.active,S.y,S.m),ti=todayIdx(),mm=S.m+1;
+  let h=monthNav();
+  h+='<div class="sgrid"><div class="stat wide"><small>🔥 이번 달 총 소모 칼로리 · 운동한 날 '+o.t.active+'일</small><b>'+num(o.t.k,0)+'<span>kcal</span></b></div>'+
+    '<div class="stat" style="--c:var(--run)"><small>🏃 달리기</small><b>'+num(o.t.run,1)+'<span>km</span></b></div>'+
+    '<div class="stat" style="--c:var(--walk)"><small>🚶 걷기</small><b>'+num(o.t.walk,1)+'<span>km</span></b></div>'+
+    '<div class="stat" style="--c:var(--push)"><small>💪 푸시업</small><b>'+num(o.t.push,0)+'<span>개</span></b></div>'+
+    '<div class="stat" style="--c:var(--squat)"><small>🦵 스쿼트</small><b>'+num(o.t.squat,0)+'<span>개</span></b></div>'+
+    '<div class="stat" style="--c:var(--swim);grid-column:span 2"><small>🏊 이번 달 수영한 날</small><b>'+o.t.swim+'<span>일 / '+o.n+'일</span></b></div></div>';
+  [['run','km',1],['walk','km',1],['push','개',0],['squat','개',0]].forEach(a=>{
+    const f=a[0],m=M[f],id='s-'+f,vals=o[f],act=vals.filter(v=>v>0);
+    chartInfo[id]=i=>mm+'/'+(i+1)+' · '+num(vals[i],a[2])+a[1];
+    h+='<div class="card"><h3>'+m.icon+' '+m.label+' <span style="color:'+m.color+'">'+num(o.t[f],a[2])+a[1]+'</span></h3><div class="ro" id="ro-'+id+'">'+roHTML(id,'최고 '+num(act.length?Math.max.apply(null,act):0,a[2])+a[1]+' · 평균 '+num(act.length?sum(act)/act.length:0,a[2])+a[1])+'</div>'+chart(id,o.n,[{vals,color:m.color}],'single',ti)+'</div>';
+  });
+  h+='<div class="card"><h3>🏊 수영한 날</h3><p class="hsub">'+mm+'월 '+o.n+'일 중 '+o.t.swim+'일 · '+Math.round(o.t.swim/o.n*100)+'%</p><div class="swimbox">'+donut(o.t.swim,o.n)+cal(S.y,S.m,o)+'</div>'+
+    '<div class="legend"><div><i style="background:#0EA5E9"></i>수영한 날</div><div><i style="background:#E6E8EF"></i>다른 운동만 한 날</div></div></div>';
+  const ks=['swim','run','walk','push','squat'];
+  chartInfo['s-k']=i=>mm+'/'+(i+1)+' · '+num(o.k.total[i],0)+'kcal';
+  h+='<div class="card"><h3>🔥 일별 소모 칼로리</h3><div class="ro" id="ro-s-k">'+roHTML('s-k','하루 평균 '+num(o.t.active?o.t.k/o.t.active:0,0)+'kcal')+'</div>'+
+    chart('s-k',o.n,ks.map(f=>({vals:o.k[f],color:M[f].color})),'stack',ti)+
+    '<div class="legend">'+ks.map(f=>'<div><i style="background:'+M[f].color+'"></i>'+M[f].label+' <b>'+num(o.t['k'+f],0)+'</b></div>').join('')+'<div>합계 <b>'+num(o.t.k,0)+' kcal</b></div></div></div>';
+  // list
+  h+='<div class="card"><h3>📋 '+mm+'월 기록</h3><p class="hsub">✎ 를 누르면 그날 기록을 수정할 수 있어요</p><div class="reclist">';
+  if(!o.days.length)h+='<div class="empty">아직 이번 달 기록이 없어요.<br>기록 탭에서 오늘 운동을 체크해보세요!</div>';
+  o.days.slice().reverse().forEach(x=>{
+    const dd=parse(x.key),r=x.r;let t='';
+    if(r.swim)t+='<span class="tag" style="--c:var(--swim)">🏊 '+(r.swimMin||30)+'분</span>';
+    if(r.run>0)t+='<span class="tag" style="--c:var(--run)">🏃 '+num(r.run,2)+'km</span>';
+    if(r.walk>0)t+='<span class="tag" style="--c:var(--walk)">🚶 '+num(r.walk,2)+'km</span>';
+    if(r.push>0)t+='<span class="tag" style="--c:var(--push)">💪 '+r.push+'</span>';
+    if(r.squat>0)t+='<span class="tag" style="--c:var(--squat)">🦵 '+r.squat+'</span>';
+    h+='<div class="row"><div class="dt"><b>'+x.d+'</b><small>'+DOW[dd.getDay()]+'</small></div><div class="tags">'+t+'</div><div class="kk">'+num(x.k.total,0)+'<small>kcal</small></div><button data-act="edit" data-k="'+x.key+'" aria-label="수정">✎</button></div>';
+  });
+  h+='</div></div>';
+  $('#view-stats').innerHTML=h;
+}
+
+/* ---------- compare view ---------- */
+function renderCompare(){
+  const a=monthData('u1',S.y,S.m),b=monthData('u2',S.y,S.m),ua=user('u1'),ub=user('u2'),mm=S.m+1,ti=todayIdx();
+  const rows=[['run','🏃 달리기','km',1],['walk','🚶 걷기','km',1],['push','💪 푸시업','개',0],['squat','🦵 스쿼트','개',0],['swim','🏊 수영','일',0],['k','🔥 소모 칼로리','kcal',0]];
+  let wa=0,wb=0;
+  let body='';
+  rows.forEach(r=>{
+    const va=a.t[r[0]],vb=b.t[r[0]],mx=Math.max(va,vb,0.0001);
+    if(va>vb)wa++;else if(vb>va)wb++;
+    const diff=Math.abs(va-vb);
+    const line=(u,v,c,win)=>'<div class="bar2"><div class="nm" style="color:'+c+'">'+esc(u.name)+'</div><div class="tr"><div class="fl" style="width:'+(v/mx*100)+'%;background:'+c+'"></div></div><div class="v">'+(win?'<span class="crown">👑</span> ':'')+num(v,r[3])+r[2]+'</div></div>';
+    body+='<div class="cmprow"><div class="lab"><b>'+r[1]+'</b><small>'+(va===vb?(va?'동점':'기록 없음'):num(diff,r[3])+r[2]+' 차이')+'</small></div>'+line(ua,va,UCOL.u1,va>vb)+line(ub,vb,UCOL.u2,vb>va)+'</div>';
+  });
+  let h=monthNav();
+  h+='<div class="card score"><div><b style="color:'+UCOL.u1+'">'+wa+'</b><small>'+esc(ua.name)+'</small></div><div class="mid">'+mm+'월 종목 승수<br>(6종목)</div><div><b style="color:'+UCOL.u2+'">'+wb+'</b><small>'+esc(ub.name)+'</small></div></div>';
+  h+='<div class="card"><h3>📊 '+mm+'월 누적 비교</h3>'+body+'</div>';
+  const opts=[['run','달리기','km',1],['walk','걷기','km',1],['push','푸시업','개',0],['squat','스쿼트','개',0],['k','칼로리','kcal',0]];
+  const cur=opts.find(x=>x[0]===S.cmp)||opts[0];
+  const va=cur[0]==='k'?a.k.total:a[cur[0]],vb=cur[0]==='k'?b.k.total:b[cur[0]];
+  chartInfo['c-d']=i=>mm+'/'+(i+1)+' · '+esc(ua.name)+' '+num(va[i],cur[3])+' / '+esc(ub.name)+' '+num(vb[i],cur[3])+cur[2];
+  h+='<div class="card"><h3>📅 일별 비교</h3><p class="hsub">종목을 골라 날짜별로 비교해보세요</p><div class="chips">'+opts.map(o=>'<button data-act="cmp" data-m="'+o[0]+'" class="'+(o[0]===cur[0]?'on':'')+'">'+o[1]+'</button>').join('')+'</div>'+
+    '<div class="ro" id="ro-c-d">'+roHTML('c-d',cur[1]+' ('+cur[2]+')')+'</div>'+chart('c-d',a.n,[{vals:va,color:UCOL.u1},{vals:vb,color:UCOL.u2}],'group',ti)+
+    '<div class="legend"><div><i style="background:'+UCOL.u1+'"></i>'+esc(ua.name)+'</div><div><i style="background:'+UCOL.u2+'"></i>'+esc(ub.name)+'</div></div></div>';
+  $('#view-compare').innerHTML=h;
+}
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  let h='<div class="card"><h3>👥 사용자</h3><p class="hsub">이름과 체중을 입력하면 칼로리가 더 정확해져요</p>';
+  db.users.forEach(u=>{
+    h+='<div class="urow"><div class="field"><label><span class="udot" style="background:'+UCOL[u.id]+'"></span>이름</label><input data-uf="name" data-u="'+u.id+'" maxlength="10" value="'+esc(u.name)+'"></div>'+
+       '<div class="field"><label>체중 (kg)</label><input data-uf="weight" data-u="'+u.id+'" type="number" inputmode="decimal" value="'+u.weight+'"></div></div>';
+  });
+  h+='</div>';
+  h+='<div class="card"><h3>🔥 칼로리 계산 방법</h3><p class="note">모든 칼로리는 체중을 반영한 <b>추정치</b>예요.<br>· 수영: 보통 강도(MET 7) × 체중 × 시간<br>· 달리기: 1km당 체중(kg) × 1kcal<br>· 걷기: 1km당 체중(kg) × 0.5kcal<br>· 푸시업: 1회 약 체중 × 0.008kcal (60kg ≈ 0.5)<br>· 스쿼트: 1회 약 체중 × 0.006kcal (60kg ≈ 0.36)</p></div>';
+  h+='<div class="card"><h3>💾 백업</h3><p class="hsub">기록은 이 기기의 이 브라우저에 저장돼요. 기기를 바꿀 땐 백업 파일을 이용하세요.</p><button class="btn soft" data-act="export">⬇️ 백업 파일 내보내기</button><button class="btn soft" data-act="import">⬆️ 백업 파일 불러오기</button></div>';
+  const cu=user(db.active);
+  h+='<div class="card"><h3>♻️ 리셋</h3><p class="hsub">지운 기록은 되돌릴 수 없어요</p>'+
+     '<button class="btn danger" data-act="resetMonth">'+esc(cu.name)+' · '+S.y+'년 '+(S.m+1)+'월 기록 지우기</button>'+
+     '<button class="btn danger" data-act="resetUser">'+esc(cu.name)+' · 전체 기록 지우기</button>'+
+     '<button class="btn dangerfill" data-act="resetAll">모든 데이터 초기화 (두 사람 모두)</button></div>';
+  $('#view-settings').innerHTML=h;
+}
+
+/* ---------- render ---------- */
+function render(){
+  renderHeader();
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='view-'+S.view));
+  if(S.view==='log')renderLog();
+  else if(S.view==='stats')renderStats();
+  else if(S.view==='compare')renderCompare();
+  else renderSettings();
+}
+
+/* ---------- modal / toast ---------- */
+let tt=null;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800);}
+function ask(title,msg,ok){
+  return new Promise(res=>{
+    $('#mT').textContent=title;$('#mP').textContent=msg;$('#mOk').textContent=ok||'확인';$('#mask').classList.add('on');
+    const done=v=>{$('#mask').classList.remove('on');$('#mOk').onclick=$('#mNo').onclick=$('#mask').onclick=null;res(v);};
+    $('#mOk').onclick=e=>{e.stopPropagation();done(true);};
+    $('#mNo').onclick=e=>{e.stopPropagation();done(false);};
+    $('#mask').onclick=e=>{if(e.target.id==='mask')done(false);};
+  });
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const hit=e.target.closest('.hit');
+  if(hit){const svg=hit.closest('svg'),id=svg.dataset.chart,i=+hit.dataset.i;S.sel[id]=S.sel[id]===i?null:i;
+    svg.querySelectorAll('.hit').forEach(h=>h.classList.toggle('sel',+h.dataset.i===S.sel[id]));
+    const ro=document.getElementById('ro-'+id);if(ro){const first=ro.firstElementChild.outerHTML;ro.innerHTML=first+(S.sel[id]!=null?'<span class="tap">'+chartInfo[id](i)+'</span>':'<span>막대를 눌러 확인</span>');}
+    return;}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act;
+  if(act==='tab'){S.view=b.dataset.v;S.sel={};render();window.scrollTo(0,0);}
+  else if(act==='user'){clearTimeout(saveT);db.active=b.dataset.u;save();loadDraft();S.sel={};render();}
+  else if(act==='day'){const d=parse(S.date);d.setDate(d.getDate()+(+b.dataset.d));goDate(ymd(d));}
+  else if(act==='today'){goDate(ymd(new Date()));}
+  else if(act==='swim'){draft.swim=!draft.swim;if(draft.swim&&!draft.swimMin)draft.swimMin=30;renderLog();commit();if(draft.swim)toast('🏊 수영 완료!');}
+  else if(act==='step'){const f=b.dataset.f;setField(f,(+draft[f]||0)+(+b.dataset.d));}
+  else if(act==='add'){const f=b.dataset.f;setField(f,(+draft[f]||0)+(+b.dataset.d));}
+  else if(act==='clearDay'){if(await ask('이 날 기록을 지울까요?',S.date.replace(/-/g,'.')+' · '+user(db.active).name+'의 기록이 삭제돼요.','지우기')){delete db.records[db.active][S.date];save();loadDraft();renderLog();renderHeader();toast('기록을 지웠어요');}}
+  else if(act==='month'){S.m+=+b.dataset.d;if(S.m<0){S.m=11;S.y--;}if(S.m>11){S.m=0;S.y++;}S.sel={};render();}
+  else if(act==='edit'){S.view='log';goDate(b.dataset.k);window.scrollTo(0,0);}
+  else if(act==='cmp'){S.cmp=b.dataset.m;S.sel['c-d']=null;renderCompare();}
+  else if(act==='export'){
+    try{const blob=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='운동기록-백업-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);toast('백업 파일을 내보냈어요');}catch(err){toast('내보내기에 실패했어요');}
+  }
+  else if(act==='import'){$('#importFile').click();}
+  else if(act==='resetMonth'){const u=user(db.active);if(await ask('이번 달 기록을 지울까요?',u.name+'의 '+S.y+'년 '+(S.m+1)+'월 기록이 모두 삭제돼요. 되돌릴 수 없어요.','지우기')){const pre=S.y+'-'+pad(S.m+1)+'-';Object.keys(db.records[db.active]).forEach(k=>{if(k.indexOf(pre)===0)delete db.records[db.active][k];});save();loadDraft();render();toast('이번 달 기록을 지웠어요');}}
+  else if(act==='resetUser'){const u=user(db.active);if(await ask(u.name+' 기록을 모두 지울까요?','모든 달의 기록이 삭제돼요. 되돌릴 수 없어요.','전체 지우기')){db.records[db.active]={};save();loadDraft();render();toast('기록을 모두 지웠어요');}}
+  else if(act==='resetAll'){if(await ask('모든 데이터를 초기화할까요?','두 사람의 기록과 이름·체중 설정까지 모두 처음 상태로 돌아가요.','초기화')){db=defaultDB();save();loadDraft();render();toast('초기화했어요');}}
+});
+function goDate(k){if(!k)return;S.date=k;const d=parse(k);S.y=d.getFullYear();S.m=d.getMonth();loadDraft();render();}
+document.addEventListener('change',e=>{if(e.target.id==='dateInput')goDate(e.target.value);});
+document.addEventListener('input',e=>{
+  const f=e.target.dataset.field;
+  if(f){let v=e.target.value;draft[f]=v===''?0:Math.max(0,+v||0);if(f!=='run'&&f!=='walk'&&f!=='swimMin')draft[f]=Math.round(draft[f]);updateLive();commit();return;}
+  const uf=e.target.dataset.uf;
+  if(uf){const u=user(e.target.dataset.u);if(uf==='name')u.name=e.target.value.trim()||(u.id==='u1'?'사용자 1':'사용자 2');else{const w=+e.target.value;if(w>0)u.weight=w;}save();renderHeader();}
+});
+document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.field)setTimeout(()=>{try{e.target.select();}catch(_){}} ,0);});
+document.addEventListener('focusout',e=>{const f=e.target.dataset&&e.target.dataset.field;if(f)e.target.value=draft[f]||(f==='swimMin'?30:0);if(e.target.dataset&&e.target.dataset.uf)renderSettings();});
+$('#importFile').addEventListener('change',e=>{
+  const file=e.target.files[0];if(!file)return;const rd=new FileReader();
+  rd.onload=async()=>{try{const d=JSON.parse(rd.result);if(!d||!Array.isArray(d.users)||!d.records)throw 0;
+      if(await ask('백업을 불러올까요?','지금 기록은 백업 파일 내용으로 바뀌어요.','불러오기')){d.records.u1=d.records.u1||{};d.records.u2=d.records.u2||{};d.active=d.active||'u1';db=d;save();loadDraft();render();toast('백업을 불러왔어요');}
+    }catch(err){toast('올바른 백업 파일이 아니에요');}e.target.value='';};
+  rd.readAsText(file);
+});
+
+loadDraft();render();
+})();
+</script>
+</body>
+</html>
